@@ -715,6 +715,8 @@ class AudioHandler:
                 self.audio_latency_samples = -1
             else:
                 self.audio_latency_samples = latency_samples
+            print('### Start latency measurement loop:')
+            print('latency_samples = ', latency_samples)
 
             # Display measured latency
             if self.label_latency_update_signal is not None:
@@ -862,10 +864,17 @@ class AudioHandler:
                                                     height=(volume_peak_absolute / 2, volume_peak_absolute * 2))
             peaks_negative_absolute, _ = find_peaks(-recording_buffer,
                                                     height=(volume_peak_absolute / 2, volume_peak_absolute * 2))
+            print('### Find all peaks:')
+            print('peaks_positive_absolute = ', peaks_positive_absolute)
+            print('peaks_negative_absolute = ', peaks_negative_absolute)
 
             # Find average peaks volume
+
             volume_peaks_positive = abs(np.average(recording_buffer[peaks_positive_absolute]))
             volume_peaks_negative = abs(np.average(recording_buffer[peaks_negative_absolute]))
+            print('### Find average peaks volume:')
+            print('volume_peaks_positive = ', volume_peaks_positive)
+            print('volume_peaks_negative = ', volume_peaks_negative)
 
             # Check volume
             if volume_peak_absolute < MEASURE_LATENCY_MIN_VOLUME:
@@ -881,14 +890,27 @@ class AudioHandler:
                                                height=(volume_peaks_negative / PEAKS_THRESHOLD_VOLUME,
                                                        volume_peaks_negative * PEAKS_THRESHOLD_VOLUME))
 
+                print('### Find signal peaks:')
+                print('peaks_positive = ', peaks_positive)
+                print('peaks_negative = ', peaks_negative)
+
                 # Find phase changes
+
                 phase_changes_positive_sample_n, phase_changes_positive_lvl \
                     = find_phase_changes_by_peaks(recording_buffer, peaks_positive, test_frequency_samples, True)
                 phase_changes_negative_sample_n, phase_changes_negative_lvl \
                     = find_phase_changes_by_peaks(recording_buffer, peaks_negative, test_frequency_samples, False)
 
+                print('### Find phase changes:')
+                print('phase_changes_positive_sample_n = ', phase_changes_positive_sample_n)
+                print('phase_changes_negative_sample_n = ', phase_changes_negative_sample_n)
+
                 # Check if there is both phase changes
-                if len(phase_changes_positive_sample_n) > 0 and len(phase_changes_negative_sample_n):
+
+                print('### Check if there is both phase changes:')
+
+                # if len(phase_changes_positive_sample_n) > 0 and len(phase_changes_negative_sample_n):
+                if len(phase_changes_positive_sample_n) > 0 and len(phase_changes_negative_sample_n) > 0:
                     # Find latencies by lowest volume in gap
                     latency_positive = phase_changes_positive_sample_n[
                         np.where(phase_changes_positive_lvl == np.min(phase_changes_positive_lvl))[0][0]]
