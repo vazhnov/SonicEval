@@ -478,6 +478,12 @@ def find_phase_changes_by_peaks(samples, peaks_indexes, test_frequency_samples, 
     :param positive: positive or negative peaks (for calculating volume)
     :return:
     """
+    print('### find_phase_changes_by_peaks was started with:')
+    print('samples = ', samples)
+    print('peaks_indexes = ', peaks_indexes)
+    print('test_frequency_samples = ', test_frequency_samples)
+    print('positive = ', positive)
+
     # Average distance between peaks in samples
     peaks_diff_avg = np.average(np.diff(peaks_indexes))
     peak_sample_n_last = -math.inf
@@ -488,6 +494,7 @@ def find_phase_changes_by_peaks(samples, peaks_indexes, test_frequency_samples, 
     for sample_n in peaks_indexes:
         distance = sample_n - peak_sample_n_last
         deviation = distance - peaks_diff_avg
+        print('sample_n = ', sample_n, ', distance = ', distance, ', deviation = ', deviation)
         if test_frequency_samples / 4 < deviation < test_frequency_samples * 2:
             gap_start_index = sample_n - distance
             gap_stop_index = sample_n
